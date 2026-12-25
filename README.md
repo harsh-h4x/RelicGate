@@ -70,6 +70,23 @@ relicgate dist --manifest SHA256SUMS --require app.zip --sbom sbom.json --strict
 
 The command exits 0 on pass, 1 on policy or artifact failure, and 2 on invalid manifest/options. Keep the report **outside** the staged release directory in strict mode.
 
+In GitHub Actions, upload the audit report as a job artifact so it is kept on both pass and failure. Do not add `continue-on-error` to the verification step: the upload runs with `if: always()`, and the job still fails when verification exits non-zero. Keep the report outside the staged `dist` directory so strict mode does not flag it as an extra file.
+
+```yaml
+- name: Verify release evidence
+  run: relicgate dist --manifest SHA256SUMS --require app.zip --sbom sbom.json --strict --report relicgate-audit.json
+- name: Upload RelicGate audit report
+  if: always()
+  uses: actions/upload-artifact@v4
+  with:
+    name: relicgate-audit
+    path: relicgate-audit.json
+    if-no-files-found: warn
+    retention-days: 14
+```
+
+`if-no-files-found: warn` covers runs that fail before a report is written (for example invalid options, exit 2), without hiding the verification failure.
+
 ![Actual synthetic CLI smoke output captured from the current build](assets/demo.svg)
 
 ## Team policy presets
