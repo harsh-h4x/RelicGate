@@ -35,5 +35,8 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           python scripts/build_deb.py
+          cp dist/relicgate_0.3.0-1_all.deb /tmp/relicgate-first.deb
+          python scripts/build_deb.py
+          cmp dist/relicgate_0.3.0-1_all.deb /tmp/relicgate-first.deb
           dpkg-deb -x dist/relicgate_0.3.0-1_all.deb /tmp/relicgate-package
           PYTHONPATH=/tmp/relicgate-package/usr/lib/python3/dist-packages python /tmp/relicgate-package/usr/bin/relicgate examples/release --policy examples/policies/strict-release.json

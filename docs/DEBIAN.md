@@ -9,4 +9,4 @@ relicgate --version
 
 Built with dpkg-deb and checked by extracting to an isolated directory and invoking its installed entry point with the extracted Python module path. Native package installation on a Kali or Debian system is not claimed.
 
-To reproduce local packaging on Debian/Kali with Python 3 and dpkg-deb, run `python scripts/build_deb.py`.
+To reproduce local packaging on Debian/Kali with Python 3 and dpkg-deb, run `python scripts/build_deb.py`. The helper normalizes staged timestamps using SOURCE_DATE_EPOCH; local repeated builds can be compared with SHA-256.

@@ -36,6 +36,9 @@ def main() -> None:
         target = output/f"relicgate_{VERSION}-1_all.deb"
         env = os.environ.copy()
         env.setdefault("SOURCE_DATE_EPOCH", "1798243200")
+        epoch = int(env["SOURCE_DATE_EPOCH"])
+        for entry in [*stage.rglob("*"), stage]:
+            os.utime(entry, (epoch, epoch), follow_symlinks=False)
         subprocess.run(["dpkg-deb", "--root-owner-group", "--build", str(stage), str(target)], check=True, env=env)
 
 
