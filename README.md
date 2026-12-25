@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/banner.svg" alt="RelicGate — Release evidence gate" width="850"></p>
+
 # RelicGate
 
 **Know exactly which release files match your expected hashes before distribution.**
@@ -9,26 +11,26 @@ An offline, zero-runtime-dependency Python CLI to check a staged release against
 [![CI](https://github.com/harsh-h4x/RelicGate/actions/workflows/ci.yml/badge.svg)](https://github.com/harsh-h4x/RelicGate/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-- [v0.1.1 preview release](https://github.com/harsh-h4x/RelicGate/releases/tag/v0.1.1): verified Python wheel, source distribution and SHA256SUMS.
-- [Public GitHub Packages container](https://github.com/users/harsh-h4x/packages/container/package/relicgate): version `0.1.1`.
+- [v0.2.0 preview release](https://github.com/harsh-h4x/RelicGate/releases/tag/v0.2.0): verified Python wheel, source distribution and SHA256SUMS.
+- [Public GitHub Packages container](https://github.com/users/harsh-h4x/packages/container/package/relicgate): version `0.2.0`.
 
 Download and verify the wheel against the release checksum, then run:
 
 ```sh
-python -m pip install relicgate-0.1.1-py3-none-any.whl
+python -m pip install relicgate-0.2.0-py3-none-any.whl
 relicgate --version
 ```
 
 For a network-disabled container check on a read-only synthetic release (Docker on Linux/WSL):
 
 ```sh
-docker pull ghcr.io/harsh-h4x/relicgate:0.1.1
+docker pull ghcr.io/harsh-h4x/relicgate:0.2.0
 docker run --rm --network none --read-only --cap-drop ALL \
   --security-opt no-new-privileges -v "$PWD/examples/release:/evidence:ro" \
-  ghcr.io/harsh-h4x/relicgate:0.1.1 /evidence --sbom bom.json --strict
+  ghcr.io/harsh-h4x/relicgate:0.2.0 /evidence --sbom bom.json --strict
 ```
 
-Published container digest: `sha256:f88b025e34c6af02fdb7e62d2e6d01a6a77b7bb8e07fa043e44be2bc69b31c56`. This image was built, tested against the offline fixture, pushed, and pulled by [GitHub Actions](https://github.com/harsh-h4x/RelicGate/actions/runs/51855255451). No PyPI publication is claimed; install using the wheel or repository.
+Check the [package page](https://github.com/users/harsh-h4x/packages/container/package/relicgate) for version availability and digests. No PyPI publication is claimed; install using the wheel or repository.
 
 ## Why use it?
 
@@ -40,7 +42,7 @@ A release directory often contains software builds, checksums, SBOMs, and notice
 | Evidence presence | Require named artifacts using repeatable `--require` arguments |
 | SBOM | Basic metadata and nonempty names in CycloneDX JSON or SPDX 2.x JSON |
 | Strict mode | Reject extra/unlisted files and symlinks in the staged release |
-| Reporting | Deterministic JSON or concise terminal summary, stable exit codes |
+| Reporting | Deterministic JSON, Markdown audit report, or concise terminal summary; stable exit codes |
 
 ## Quick start
 
@@ -68,6 +70,16 @@ relicgate dist --manifest SHA256SUMS --require app.zip --sbom sbom.json --strict
 
 The command exits 0 on pass, 1 on policy or artifact failure, and 2 on invalid manifest/options. Keep the report **outside** the staged release directory in strict mode.
 
+## Human-readable audit report
+
+Write a deterministic Markdown artifact and findings inventory with expected and observed SHA-256 values:
+
+```sh
+relicgate examples/release --sbom bom.json --strict --format markdown > release-report.md
+```
+
+Report generation does not change the verification exit code. Store reports outside the staging directory; review before sharing, because names and hashes may be proprietary release metadata.
+
 ## Python library
 
 Use the same verification engine directly from Python (no subprocess):
@@ -78,6 +90,9 @@ from relicgate.api import verify_release
 report = verify_release("examples/release", sbom="bom.json", strict=True)
 assert report["status"] == "pass"
 print(report["artifacts"])
+
+from relicgate.reporting import render_markdown
+print(render_markdown(report))
 ```
 
 The API returns a Python dictionary with the same `relicgate/report/v1` schema as JSON CLI output without printing. Invalid root or option paths raise `ValueError` (including `InputError`) or `OSError`.
@@ -101,4 +116,4 @@ python -m pip install .
 python -m unittest discover -s tests -v
 ```
 
-Open issues with a synthetic or redacted replication. Do not attach secrets, real proprietary software, or confidential SBOMs. MIT licensed.
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [package publication](docs/PUBLISHING.md). Open issues with synthetic or redacted reproduction only. Do not attach secrets, real proprietary software, or confidential SBOMs. MIT licensed.

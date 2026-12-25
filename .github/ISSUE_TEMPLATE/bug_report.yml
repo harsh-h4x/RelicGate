@@ -1,0 +1,26 @@
+name: Bug report
+description: Report an incorrect or unexpected verification result
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Use only synthetic or anonymized reproduction data. Do not attach real release artifacts or private SBOMs.
+  - type: input
+    id: version
+    attributes:
+      label: RelicGate version and OS/Python version
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected vs observed result
+    validations:
+      required: true
+  - type: textarea
+    id: fixture
+    attributes:
+      label: Minimal synthetic reproduction and command
+    validations:
+      required: true

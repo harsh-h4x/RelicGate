@@ -1,3 +1,7 @@
 include LICENSE README.md SECURITY.md CHANGELOG.md Dockerfile
 recursive-include tests *.py
 recursive-include examples/release *
+
+recursive-include assets *.svg
+include CONTRIBUTING.md
+recursive-include docs *.md

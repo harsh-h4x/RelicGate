@@ -1,0 +1,17 @@
+name: Feature request
+description: Suggest a bounded, defensive workflow improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Release-integrity workflow problem
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed outcome and acceptance criteria
+    validations:
+      required: true

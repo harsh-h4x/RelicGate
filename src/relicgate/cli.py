@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__
+from .reporting import render_markdown
 
 MAX_META = 8 * 1024 * 1024
 MAX_ARTIFACT = 2 * 1024 * 1024 * 1024
@@ -260,7 +261,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--require", action="append", default=[], metavar="PATH", help="require a checksummed path (repeatable)")
     parser.add_argument("--sbom", metavar="PATH", help="require + perform basic JSON SBOM metadata checks")
     parser.add_argument("--strict", action="store_true", help="reject unlisted files and unsafe inventory entries")
-    parser.add_argument("--format", choices=("json", "text"), default="text")
+    parser.add_argument("--format", choices=("json", "text", "markdown"), default="text")
     args = parser.parse_args(argv)
     try:
         root = args.root.resolve(strict=True)
@@ -276,6 +277,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.exit(2, "relicgate: invalid root or option path\n")
     if args.format == "json":
         print(json.dumps(report, indent=2, sort_keys=True, ensure_ascii=True))
+    elif args.format == "markdown":
+        print(render_markdown(report), end="")
     else:
         print(f"RelicGate: {report['status'].upper()} | {len(report['artifacts'])} artifacts | {len(report['findings'])} findings")
         for finding in report["findings"]:

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Added deterministic Markdown audit summaries with escaped artifact and finding fields.
+- Added contributor workflow templates, project identity, and offline audit report instructions.
+
 ## 0.1.1
 
 - Keep known-good fixture bytes fixed across Git checkout platforms.
