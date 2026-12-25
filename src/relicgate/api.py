@@ -24,3 +24,12 @@ def verify_release(
         raise InputError("root is not a directory")
     names = [relname(name) for name in required]
     return verify(resolved, relname(manifest), names, relname(sbom) if sbom is not None else None, strict)
+
+
+def verify_with_policy(root: str | Path, policy_file: str | Path) -> dict[str, Any]:
+    """Verify with a separately authenticated, explicit JSON policy."""
+    from .policy import load_policy
+
+    policy = load_policy(policy_file)
+    return verify_release(root, manifest=policy.manifest, required=policy.required,
+                          sbom=policy.sbom, strict=policy.strict)

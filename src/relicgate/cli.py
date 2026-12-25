@@ -8,11 +8,12 @@ import os
 import re
 import stat
 import sys
+import unicodedata
 from pathlib import Path
 from typing import Any
 
 from . import __version__
-from .reporting import render_markdown
+from .reporting import render_jsonl, render_markdown
 
 MAX_META = 8 * 1024 * 1024
 MAX_ARTIFACT = 2 * 1024 * 1024 * 1024
@@ -38,7 +39,8 @@ def relname(value: str) -> str:
             or component.endswith((" ", "."))
             or component.startswith(" ")
             or any(c in component for c in '\\:<>|?*"')
-            or any(ord(c) < 32 or ord(c) == 127 for c in component)
+            or any(unicodedata.category(c) in {"Cc", "Cf", "Cs", "Zl", "Zp"} for c in component)
+            or unicodedata.normalize("NFC", component) != component
             or component.split(".")[0].upper() in RESERVED
         ):
             raise InputError("unsafe or nonportable relative path")
@@ -145,7 +147,8 @@ def inspect_sbom(data: bytes) -> dict[str, Any]:
 
     def required(obj: dict[str, Any], key: str) -> str:
         value = obj.get(key)
-        if not isinstance(value, str) or not value.strip() or len(value) > 512:
+        if (not isinstance(value, str) or not value.strip() or len(value) > 512
+                or any(unicodedata.category(c) in {"Cc", "Cf", "Cs", "Zl", "Zp"} for c in value)):
             raise InputError(f"SBOM missing valid {key}")
         return value
 
@@ -257,26 +260,30 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Offline release manifest and SBOM policy verification.")
     parser.add_argument("--version", action="version", version=f"relicgate {__version__}")
     parser.add_argument("root", type=Path, help="staged release directory (read-only check)")
-    parser.add_argument("--manifest", default="SHA256SUMS", help="manifest path relative to root")
+    parser.add_argument("--manifest", help="manifest path relative to root (default: SHA256SUMS)")
+    parser.add_argument("--policy", type=Path, help="trusted versioned JSON policy file outside staging")
     parser.add_argument("--require", action="append", default=[], metavar="PATH", help="require a checksummed path (repeatable)")
     parser.add_argument("--sbom", metavar="PATH", help="require + perform basic JSON SBOM metadata checks")
     parser.add_argument("--strict", action="store_true", help="reject unlisted files and unsafe inventory entries")
-    parser.add_argument("--format", choices=("json", "text", "markdown"), default="text")
+    parser.add_argument("--format", choices=("json", "jsonl", "text", "markdown"), default="text")
     args = parser.parse_args(argv)
     try:
         root = args.root.resolve(strict=True)
         if not root.is_dir():
             raise InputError("root is not a directory")
-        relname(args.manifest)
-        for required in args.require:
-            relname(required)
-        if args.sbom:
-            relname(args.sbom)
-        report = verify(root, args.manifest, args.require, args.sbom, args.strict)
-    except (InputError, OSError, RuntimeError):
-        parser.exit(2, "relicgate: invalid root or option path\n")
+        from .policy import load_policy, merge_policy
+        selected = merge_policy(load_policy(args.policy) if args.policy else None,
+                                manifest=args.manifest, required=args.require,
+                                sbom=args.sbom, strict=args.strict)
+        report = verify(root, selected.manifest, list(selected.required), selected.sbom, selected.strict)
+    except InputError as exc:
+        parser.exit(2, f"relicgate: {exc}\n")
+    except (OSError, RuntimeError):
+        parser.exit(2, "relicgate: invalid root or unreadable policy file\n")
     if args.format == "json":
         print(json.dumps(report, indent=2, sort_keys=True, ensure_ascii=True))
+    elif args.format == "jsonl":
+        print(render_jsonl(report), end="")
     elif args.format == "markdown":
         print(render_markdown(report), end="")
     else:
