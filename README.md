@@ -62,6 +62,18 @@ RelicGate: PASS | 2 artifacts | 0 findings
   SBOM: CycloneDX 1.5, 1 entries (basic metadata only)
 ```
 
+On Windows, the same check in PowerShell with a fresh virtual environment:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install "C:\path\to\relicgate-0.3.0-py3-none-any.whl"
+relicgate "examples\release" --sbom bom.json --strict --format json --report "..\relicgate-audit.json"
+$LASTEXITCODE
+```
+
+Expected: exit status `0` and a PASS summary like the one above; the audit report is written outside the staged release directory. If PowerShell blocks activation, run the venv Python directly instead: `.\.venv\Scripts\python.exe -m pip install ...`.
+
 For CI:
 
 ```sh
