@@ -70,7 +70,7 @@ def safe_read(root: Path, relative: str, limit: int, *, digest: bool = False) ->
             raise InputError("file type or size exceeds policy limit")
         def fingerprint(info: os.stat_result) -> tuple[int, ...]:
             return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
-        if fingerprint(start) != fingerprint(before):
+        if start.st_size != before.st_size or (os.name != "nt" and fingerprint(start) != fingerprint(before)):
             raise InputError("file changed before reading")
         count = 0
         hasher = hashlib.sha256()
@@ -88,7 +88,8 @@ def safe_read(root: Path, relative: str, limit: int, *, digest: bool = False) ->
                 chunks.append(chunk)
         end = os.fstat(fd)
         after = check_path(root, relative).stat()
-        if count != start.st_size or fingerprint(start) != fingerprint(end) or fingerprint(start) != fingerprint(after):
+        if (count != start.st_size or fingerprint(start) != fingerprint(end)
+                or fingerprint(before) != fingerprint(after)):
             raise InputError("file changed during verification")
         return (hasher.hexdigest() if digest else b"".join(chunks), count)
     finally:

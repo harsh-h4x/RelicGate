@@ -7,7 +7,7 @@ class ApiTest(unittest.TestCase):
     def test_public_api(self):
         root = Path(__file__).resolve().parents[1] / "examples" / "release"
         report = verify_release(root, sbom="bom.json", strict=True)
-        self.assertEqual(report["status"], "pass")
+        self.assertEqual(report["status"], "pass", report)
         self.assertEqual(report["schema"], "relicgate/report/v1")
 
     def test_unsafe_manifest_option(self):

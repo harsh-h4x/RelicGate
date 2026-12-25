@@ -36,7 +36,7 @@ class GateTests(unittest.TestCase):
 
     def test_valid(self):
         report = self.run_gate()
-        self.assertEqual(report["status"], "pass")
+        self.assertEqual(report["status"], "pass", report)
         self.assertEqual(report["sbom"]["entries"], 1)
 
     def test_determinism(self):
@@ -64,7 +64,8 @@ class GateTests(unittest.TestCase):
     def test_nested_artifact(self):
         self.write("nested/info.txt", b"synthetic")
         self.manifest("app.bin", "bom.json", "nested/info.txt")
-        self.assertEqual(self.run_gate()["status"], "pass")
+        report = self.run_gate()
+        self.assertEqual(report["status"], "pass", report)
 
     def test_bad_sbom(self):
         self.write("bom.json", b'{"bomFormat":"CycloneDX","specVersion":"1.5","components":[]}')
