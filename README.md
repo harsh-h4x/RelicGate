@@ -4,6 +4,32 @@
 
 An offline, zero-runtime-dependency Python CLI to check a staged release against a trusted SHA-256 manifest, require named evidence files, optionally check basic CycloneDX/SPDX JSON SBOM metadata, and produce stable, machine-readable audit output for CI/CD. It does not scan targets, execute artifacts, send telemetry, contact networks, or generate a trust claim.
 
+## Download / install
+
+[![CI](https://github.com/harsh-h4x/RelicGate/actions/workflows/ci.yml/badge.svg)](https://github.com/harsh-h4x/RelicGate/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+- [v0.1.1 preview release](https://github.com/harsh-h4x/RelicGate/releases/tag/v0.1.1): verified Python wheel, source distribution and SHA256SUMS.
+- [Public GitHub Packages container](https://github.com/users/harsh-h4x/packages/container/package/relicgate): version `0.1.1`.
+
+Download and verify the wheel against the release checksum, then run:
+
+```sh
+python -m pip install relicgate-0.1.1-py3-none-any.whl
+relicgate --version
+```
+
+For a network-disabled container check on a read-only synthetic release (Docker on Linux/WSL):
+
+```sh
+docker pull ghcr.io/harsh-h4x/relicgate:0.1.1
+docker run --rm --network none --read-only --cap-drop ALL \
+  --security-opt no-new-privileges -v "$PWD/examples/release:/evidence:ro" \
+  ghcr.io/harsh-h4x/relicgate:0.1.1 /evidence --sbom bom.json --strict
+```
+
+Published container digest: `sha256:f88b025e34c6af02fdb7e62d2e6d01a6a77b7bb8e07fa043e44be2bc69b31c56`. This image was built, tested against the offline fixture, pushed, and pulled by [GitHub Actions](https://github.com/harsh-h4x/RelicGate/actions/runs/51855255451). No PyPI publication is claimed; install using the wheel or repository.
+
 ## Why use it?
 
 A release directory often contains software builds, checksums, SBOMs, and notices. Missing evidence, a stale checksum, an accidentally overwritten binary, or unlisted files can slip through manual review. RelicGate makes these concrete checks reproducible and scriptable.
