@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "relicgate"
+version = "0.1.0"
+description = "Offline release evidence integrity gate for engineering and security teams"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Harsh Sharma"}]
+keywords = ["release-integrity", "sbom", "supply-chain", "ci", "security"]
+dependencies = []
+
+[project.scripts]
+relicgate = "relicgate.cli:main"
+
+[project.urls]
+Repository = "https://github.com/harsh-h4x/RelicGate"
+Issues = "https://github.com/harsh-h4x/RelicGate/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
