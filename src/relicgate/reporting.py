@@ -64,3 +64,21 @@ def render_markdown(report: dict[str, Any]) -> str:
     else:
         lines.append("Not verified or no SBOM check requested.")
     return "\n".join(lines) + "\n"
+
+
+def render_jsonl(report: dict[str, Any]) -> str:
+    """Deterministic newline-delimited records suitable for local ingestion.
+
+    The summary comes first; artifacts and findings remain distinct records.
+    All data is JSON encoded and no raw artifact bytes are included.
+    """
+    import json
+
+    records = [{
+        "record_type": "summary", "schema": "relicgate/report-jsonl/v1",
+        "status": report["status"], "artifacts": len(report["artifacts"]),
+        "findings": len(report["findings"]), "sbom": report["sbom"],
+    }]
+    records.extend({"record_type": "artifact", **row} for row in report["artifacts"])
+    records.extend({"record_type": "finding", **row} for row in report["findings"])
+    return "".join(json.dumps(row, sort_keys=True, ensure_ascii=True) + "\n" for row in records)

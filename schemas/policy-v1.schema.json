@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RelicGate policy v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema"],
+  "properties": {
+    "schema": {"const": "relicgate/policy/v1"},
+    "manifest": {"type": "string", "minLength": 1, "maxLength": 1024},
+    "required": {"type": "array", "maxItems": 128, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 1024}},
+    "sbom": {"type": ["string", "null"], "minLength": 1, "maxLength": 1024},
+    "strict": {"type": "boolean"}
+  }
+}

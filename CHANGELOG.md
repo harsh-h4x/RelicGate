@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Added bounded strict JSON release policy files with versioned schema and examples.
+- Added policy API and deterministic JSONL report records.
+- Prevented control/bidi characters and non-NFC artifact paths for report safety and portability.
+- Added CI report fixtures, offline packaging helper and documentation.
+
 ## 0.2.0
 
 - Added deterministic Markdown audit summaries with escaped artifact and finding fields.

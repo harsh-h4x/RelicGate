@@ -1,0 +1,5 @@
+{
+  "schema": "relicgate/policy/v1",
+  "manifest": "SHA256SUMS",
+  "strict": true
+}

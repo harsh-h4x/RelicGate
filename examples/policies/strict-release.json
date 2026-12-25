@@ -1,0 +1,7 @@
+{
+  "schema": "relicgate/policy/v1",
+  "manifest": "SHA256SUMS",
+  "required": ["demo.txt"],
+  "sbom": "bom.json",
+  "strict": true
+}
