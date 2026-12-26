@@ -1,0 +1,11 @@
+name: RelicGate Release Integrity
+description: Verify a staged release against a trusted SHA-256 manifest, locally and without credentials.
+branding:
+  icon: shield
+  color: green
+runs:
+  using: composite
+  steps:
+    - name: Verify local release evidence
+      shell: bash
+      run: python3 -I -B "$GITHUB_ACTION_PATH/scripts/github_action_verify.py" "$GITHUB_WORKSPACE"

@@ -91,6 +91,10 @@ printf 'synthetic edit\n' >> .demo-staging/demo.txt
 relicgate .demo-staging --sbom bom.json --strict  # exit 1 is intentional
 ```
 
+## GitHub Actions integration
+
+The optional [RelicGate Release Integrity composite action](docs/GITHUB_ACTION.md) verifies an already-staged local release in strict mode and prints a count-only integrity summary. It has no token, network client or publishing step. This is a source preview (local synthetic tests passed); no Marketplace listing or automatic workflow is enabled.
+
 ## Team policy presets
 
 Keep policy files outside staging and authenticate them separately from artifacts. The versioned [policy schema](schemas/policy-v1.schema.json) documents field types; runtime validation also checks safe paths, invariants and bounds.
