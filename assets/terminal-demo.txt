@@ -1,0 +1,27 @@
+RelicGate  /  v0.3.0  •  Actual release verification
+Recorded on Linux, Python 3.12.16; actual source-built packages.
+Commands are quoted as shell prompts; terminal output replay with actual exit codes.
+Input is repository-bundled synthetic fixture data only.
+
+$ relicgate --version
+relicgate 0.3.0
+[exit 0]
+
+$ relicgate examples/release --sbom bom.json --strict
+RelicGate: PASS | 2 artifacts | 0 findings
+  SBOM: CycloneDX 1.5, 1 entries (basic metadata only)
+[exit 0]
+
+$ cp -R examples/release .demo-staging
+[exit 0]
+
+$ printf 'synthetic edit\n' >> .demo-staging/demo.txt
+[exit 0]
+
+$ relicgate .demo-staging --sbom bom.json --strict
+RelicGate: FAIL | 2 artifacts | 1 findings
+  hash_mismatch: 'demo.txt': SHA-256 does not match manifest
+  SBOM: CycloneDX 1.5, 1 entries (basic metadata only)
+[exit 1]
+
+Verification: original bundled fixture hash unchanged after demonstration.

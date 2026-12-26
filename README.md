@@ -70,7 +70,26 @@ relicgate dist --manifest SHA256SUMS --require app.zip --sbom sbom.json --strict
 
 The command exits 0 on pass, 1 on policy or artifact failure, and 2 on invalid manifest/options. Keep the report **outside** the staged release directory in strict mode.
 
-![Actual synthetic CLI smoke output captured from the current build](assets/demo.svg)
+![RelicGate terminal transcript replay showing a clean release passing, then a deliberately edited synthetic copy failing its SHA-256 check](assets/terminal-demo.gif)
+
+[View the final terminal screenshot](assets/terminal-demo.png) · [Read the captured transcript](assets/terminal-demo.txt)
+
+Actual source-built v0.3.0 demo on Linux / Python 3.12.16.
+The silent animation replays recorded CLI output at presentation speed, not
+wall-clock timing. The original bundled fixture remains unchanged. Only a
+separate synthetic copy is edited to demonstrate an expected hash mismatch,
+with exit status 1. This verifies consistency, not signatures or provenance.
+
+From an installed checkout in an activated virtual environment, with
+`.demo-staging` absent:
+
+```sh
+relicgate --version
+relicgate examples/release --sbom bom.json --strict
+cp -R examples/release .demo-staging
+printf 'synthetic edit\n' >> .demo-staging/demo.txt
+relicgate .demo-staging --sbom bom.json --strict  # exit 1 is intentional
+```
 
 ## Team policy presets
 
