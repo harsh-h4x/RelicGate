@@ -28,9 +28,9 @@ docker run --rm --network none --read-only --cap-drop ALL \
   ghcr.io/harsh-h4x/relicgate:0.3.0 /evidence --sbom bom.json --strict
 ```
 
-Check the [package page](https://github.com/users/harsh-h4x/packages/container/package/relicgate) for version availability and digests. No PyPI publication is claimed; install using the wheel or repository.
+Install the verified [PyPI release](https://pypi.org/project/relicgate/0.3.0/) with `python -m pip install relicgate==0.3.0`, or use the wheel and checksum above. Check the [GHCR package page](https://github.com/users/harsh-h4x/packages/container/package/relicgate) for container digests.
 
-## Why use it?
+## Checks
 
 A release directory often contains software builds, checksums, SBOMs, and notices. Missing evidence, a stale checksum, an accidentally overwritten binary, or unlisted files can slip through manual review. RelicGate makes these concrete checks reproducible and scriptable.
 
