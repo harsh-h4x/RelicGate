@@ -2,9 +2,7 @@
 
 # RelicGate
 
-**Know exactly which release files match your expected hashes before distribution.**
-
-An offline, zero-runtime-dependency Python CLI to check a staged release against a trusted SHA-256 manifest, require named evidence files, optionally check basic CycloneDX/SPDX JSON SBOM metadata, and produce stable, machine-readable audit output for CI/CD. It does not scan targets, execute artifacts, send telemetry, contact networks, or generate a trust claim.
+A Python CLI for checking release artifacts against a trusted SHA-256 manifest, requiring evidence files, reviewing basic CycloneDX/SPDX SBOM metadata and producing machine-readable audit output for CI/CD. Runs offline with no runtime dependencies; it does not execute artifacts or establish publisher authenticity.
 
 ## Download / install
 
