@@ -20,6 +20,21 @@ jobs:
       - run: python -m pip install .
       - run: python -m unittest discover -s tests -v
       - run: relicgate examples/release --sbom bom.json --strict --format json
+      - name: Independent consuming task
+        shell: bash
+        run: |
+          ROOT="$PWD"
+          TMP="$(mktemp -d)"
+          cd "$TMP"
+          python -c 'from pathlib import Path; import hashlib; root=Path("release"); root.mkdir(); artifact=root/"consumer.txt"; artifact.write_bytes(b"synthetic consumer release\n"); (root/"SHA256SUMS").write_text(hashlib.sha256(artifact.read_bytes()).hexdigest()+"  consumer.txt\n", encoding="utf-8")'
+          relicgate release --require consumer.txt --strict --format json > report.json
+          python -c 'import json; from relicgate.api import verify_release; report=verify_release("release", strict=True); assert report["status"]=="pass"; assert json.load(open("report.json", encoding="utf-8"))["status"]=="pass"'
+          python -c 'from pathlib import Path; Path("release/consumer.txt").write_bytes(b"changed synthetic consumer release\n")'
+          set +e
+          relicgate release --require consumer.txt --strict --format json > changed.json
+          result=$?
+          set -e
+          test "$result" = 1
       - name: Policy preset and JSONL evidence
         run: relicgate examples/release --policy examples/policies/strict-release.json --format jsonl
       - name: Human audit report
